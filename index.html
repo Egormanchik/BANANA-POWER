@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BANANA WORLD 🍌</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com""")/>>
+    <style>
+        :root { --yellow: #FFE135; --brown: #3E2723; }
+        body {
+            font-family: 'Arial Black', sans-serif; margin: 0;
+            background-color: var(--yellow); color: var(--brown);
+            overflow-x: hidden; text-align: center;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org' width='40' height='40' style='font-size:24px;'><text y='50%'>🍌</text></svg>"), auto;
+        }
+        .bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .float-b { position: absolute; animation: float 8s infinite linear; opacity: 0.3; font-size: 2rem; }
+        @keyframes float { 0% { transform: translateY(110vh) rotate(0deg); } 100% { transform: translateY(-10vh) rotate(360deg); } }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-size: 4rem; text-transform: uppercase; -webkit-text-stroke: 2px white; margin-bottom: 10px; }
+        
+        /* ГЛАВНЫЙ БАНАН */
+        #hero-banana {
+            font-size: 150px; cursor: pointer; display: inline-block;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+        }
+        #hero-banana:active { transform: scale(0.7) rotate(15deg); }
+
+        .card {
+            background: white; padding: 25px; margin: 25px 0; border-radius: 25px;
+            box-shadow: 8px 8px 0px var(--brown); border: 3px solid var(--brown);
+            transform: scale(0.9); opacity: 0; transition: 0.5s; text-align: left;
+        }
+        .card.show { transform: scale(1); opacity: 1; }
+        .card h2 { margin-top: 0; color: #f39c12; }
+
+        #score { position: fixed; top: 20px; left: 20px; background: var(--brown); color: white; padding: 10px 20px; border-radius: 50px; font-size: 1.2rem; z-index: 1000; }
+        
+        .particle { position: absolute; pointer-events: none; animation: p-fly 0.7s forwards; font-size: 24px; z-index: 999; }
+        @keyframes p-fly { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(var(--mx), var(--my)) scale(0) rotate(360deg); } }
+
+        .disco-mode { animation: disco 0.3s infinite; }
+        @keyframes disco { 0% { background: #ff0000; } 50% { background: #00ff00; } 100% { background: #0000ff; } }
+    </style>
+</head>
+<body id="b">
+
+<div id="score">🍌 Бананов: 0</div>
+<div class="bg" id="bg"></div>
+
+<div class="container">
+    <header class="animate__animated animate__bounceInDown">
+        <h1>BANANA POWER</h1>
+        <div id="hero-banana" title="Кликай меня!">🍌</div>
+        <p>Собери 100 бананов для сюрприза!</p>
+    </header>
+
+    <div class="card"><h2>🍌 Это ягода!</h2><p>Ботаники уверены: банан — это ягода, а дерево банана — это трава.</p></div>
+    <div class="card"><h2>🧬 Мы на 50% бананы</h2><p>Наш ДНК совпадает с банановым наполовину. Мы почти братья!</p></div>
+    <div class="card"><h2>☢️ Радиация</h2><p>Бананы содержат калий-40. Они радиоактивны, но в меру.</p></div>
+    <div class="card"><h2>🏃‍♂️ Энергия</h2><p>2 банана дают сил на полтора часа жесткой тренировки.</p></div>
+</div>
+
+<script>
+    let count = 0;
+    const b = document.getElementById('b');
+    const hero = document.getElementById('hero-banana');
+    const score = document.getElementById('score');
+    const anims = ['animate__rubberBand', 'animate__jello', 'animate__swing', 'animate__tada'];
+
+    // Летающий фон
+    const bg = document.getElementById('bg');
+    for(let i=0; i<15; i++) {
+        const s = document.createElement('div');
+        s.className = 'float-b'; s.innerText = '🍌';
+        s.style.left = Math.random()*100+'vw'; s.style.animationDelay = Math.random()*5+'s';
+        bg.appendChild(s);
+    }
+
+    // Клик
+    document.addEventListener('mousedown', (e) => {
+        count++;
+        score.innerText = `🍌 Бананов: ${count}`;
+        
+        // Частицы
+        for(let i=0; i<5; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle'; p.innerText = '🍌';
+            p.style.left = e.pageX+'px'; p.style.top = e.pageY+'px';
+            p.style.setProperty('--mx', (Math.random()-0.5)*300+'px');
+            p.style.setProperty('--my', (Math.random()-0.5)*300+'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 700);
+        }
+
+        // Анимация банана
+        if(e.target === hero) {
+            const a = anims[Math.floor(Math.random()*anims.length)];
+            hero.classList.add('animate__animated', a);
+            setTimeout(() => hero.classList.remove('animate__animated', a), 800);
+            
+            if(count >= 100) {
+                b.classList.toggle('disco-mode');
+                if(count === 100) alert("🔥 ВЫ ДОСТИГЛИ БАНАНОВОГО ПРОСВЕТЛЕНИЯ!");
+            }
+        }
+    });
+
+    // Появление карточек
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if(en.isIntersecting) en.target.classList.add('show'); });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.card').forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
